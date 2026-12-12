@@ -1,0 +1,17 @@
+{
+  "name": "Tamagochi do fim",
+  "short_name": "Tamagochi",
+  "description": "Bichinho virtual com Dante, Kaito, Rodrigo, Waleria e Dudu.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b2230",
+  "theme_color": "#2b2230",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

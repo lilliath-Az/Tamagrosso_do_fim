@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null; }
+    function inChat(chat) { return chat == 'global' || request.auth.uid in chat.split('_'); }
+
+    // Perfil público: apelido, código de amigo e pet. Cada um só altera o seu.
+    match /users/{uid} {
+      allow read: if signed();
+      allow write: if signed() && request.auth.uid == uid;
+      match /friends/{fid} {
+        allow read, write: if signed() && request.auth.uid == uid;
+      }
+    }
+
+    // Código de amigo: qualquer jogador logado consulta; só pode ser criado, nunca trocado.
+    match /codes/{code} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Pedidos de amizade: só quem enviou ou recebeu enxerga e responde.
+    match /friendRequests/{id} {
+      allow read: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if signed() && request.resource.data.from == request.auth.uid;
+      allow update: if signed() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    // Chat: "global" é a Praça; conversas privadas têm o nome "uidA_uidB".
+    match /chats/{chat}/messages/{msg} {
+      allow read: if signed() && inChat(chat);
+      allow create: if signed() && inChat(chat)
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 200;
+    }
+
+    // Lutas: só os dois lutadores enxergam e jogam.
+    match /matches/{id} {
+      allow read: if signed() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+      allow create: if signed() && request.resource.data.a == request.auth.uid;
+      allow update: if signed() && (resource.data.a == request.auth.uid || resource.data.b == request.auth.uid);
+    }
+  }
+}

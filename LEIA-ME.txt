@@ -1,0 +1,59 @@
+TAMAGOCHI DO FIM - app web para celular (PWA) com modo online
+
+O QUE TEM NESTA PASTA
+  index.html           o jogo
+  online.js            login, amigos, chat e lutas
+  firebase-config.js   AQUI você cola os dados do seu projeto Firebase
+  firestore.rules      regras de segurança do banco (você cola no Firebase)
+  manifest.json, sw.js, icons/   o que faz o jogo virar app e abrir sem internet
+
+PARTE 1 - COLOCAR NO AR (precisa de HTTPS)
+  Netlify Drop: abra https://app.netlify.com/drop e arraste a pasta inteira.
+  Ele devolve um link https. GitHub Pages e Cloudflare Pages também servem.
+
+PARTE 2 - LIGAR O MODO ONLINE (Firebase, plano gratuito)
+  1. Entre em https://console.firebase.google.com e crie um projeto
+     (pode desligar o Google Analytics).
+  2. Authentication > Começar > Método de login > "E-mail/senha" > Ativar.
+  3. Authentication > Configurações > Domínios autorizados > Adicionar domínio:
+     coloque o endereço do seu site (por exemplo meujogo.netlify.app, sem https://).
+  4. Firestore Database > Criar banco de dados > modo de produção > escolha a região.
+  5. Firestore Database > Regras: apague tudo, cole o conteúdo de firestore.rules e clique em Publicar.
+  6. Configurações do projeto (engrenagem) > Seus apps > ícone </> (Web) > registre o app.
+     O Firebase mostra um bloco "firebaseConfig". Copie os valores para o arquivo
+     firebase-config.js (apiKey, authDomain, projectId etc.), salvando no lugar dos COLE_AQUI.
+  7. Envie a pasta de novo para o seu site. Para os celulares pegarem a versão nova,
+     troque o número em CACHE no sw.js (por exemplo tamagochi-do-fim-v6).
+
+COMO FUNCIONA
+  Criar conta: e-mail, senha e um apelido. Cada jogador recebe um código de 6 caracteres.
+  Amigos: digite o código de um amigo; ele aceita o pedido na aba Amigos.
+  Chat: "Praça" (todos os jogadores) ou conversa privada com cada amigo.
+  Luta: precisa de um pet pelo menos Jovem. Clique em Desafiar ao lado de um amigo;
+        ele aceita na aba Lutar. A cada turno os dois escolhem Atacar, Defender ou Focar.
+        Vencedor ganha 3 CMC e o perdedor 1 CMC. Quem desiste não ganha nada.
+
+STATUS DE LUTA (de 1 a 10)
+              Vida  Veloc.  Dano  Resist.  Esquiva
+  Dante         5     4      9      4        5
+  Kaito         4     9      5      4        5
+  Rodrigo       9     4      5      5        4
+  Waleria       5     4      5      9        4
+  Dudu          4     5      4      5        9
+
+GOLPE CRÍTICO
+  Todo ataque pode ser crítico (dano x1,8). A chance vem de duas fontes somadas:
+  - Velocidade: 6% por ponto de Velocidade.
+  - Dano: chance extra pequena. Dano 4 = 1%, Dano 5 = 2%, Dano 9 = 3%.
+
+SEM CONFIGURAR O FIREBASE
+  O botão Online funciona em "modo teste local": contas, chat e lutas só existem
+  dentro do mesmo navegador e funcionam entre abas. Serve para experimentar.
+
+LIMITES DESTA VERSÃO
+  - Os jogadores podem trapacear mexendo no próprio navegador (o jogo confia nos
+    dois lados). Para um grupo de amigos tudo bem; para um jogo público seria preciso
+    mover as regras de luta para um servidor.
+  - Não há moderação do chat nem aviso quando o rival demora. Se alguém sumir no meio
+    da luta, use Desistir.
+  - Esqueceu a senha: o botão de recuperar senha ainda não existe.
